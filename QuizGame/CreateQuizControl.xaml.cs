@@ -86,7 +86,7 @@ namespace QuizGame
             quiz.Questions = questions;
 
             var manager = new QuizManager();
-            await manager.SaveAsJsonAsync(quiz, quiz.Title + ".json");
+            await manager.SaveQuizAsync(quiz);
 
 
 

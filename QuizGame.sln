@@ -1,9 +1,9 @@
 ﻿
 Microsoft Visual Studio Solution File, Format Version 12.00
 # Visual Studio Version 17
-VisualStudioVersion = 17.14.36518.9 d17.14
+VisualStudioVersion = 17.14.36518.9
 MinimumVisualStudioVersion = 10.0.40219.1
-Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "QuizGame", "QuizGame\QuizGame.csproj", "{CBA65C6A-D0B6-4EDF-86C4-4010ABF7C649}"
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "QuizGameMongoDb", "QuizGame\QuizGameMongoDb.csproj", "{CBA65C6A-D0B6-4EDF-86C4-4010ABF7C649}"
 EndProject
 Global
 	GlobalSection(SolutionConfigurationPlatforms) = preSolution

@@ -47,7 +47,7 @@ namespace QuizGame
 
             QuizManager quizManager = new QuizManager();
 
-            Quiz = await quizManager.LoadFromJsonAsync(fileName);
+            Quiz = await quizManager.LoadQuizAsync(fileName);
 
             CurrentFileName = fileName;
 
@@ -115,7 +115,7 @@ namespace QuizGame
             Quiz.Questions.Remove(CurrentQuestion);
 
             QuizManager manager = new QuizManager();
-            await manager.SaveAsJsonAsync(Quiz, CurrentFileName);
+            await manager.SaveQuizAsync(Quiz);
 
 
             if (Quiz.Questions.Count > 0)

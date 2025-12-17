@@ -23,23 +23,30 @@ namespace QuizGame
         private Quiz currentQuiz { get; set; }
 
         private string currentFileName { get; set; }
+
+        private readonly QuizManager _quizManager;
         public EditQuizControl()
         {
             InitializeComponent();
-            QuizManager manager = new QuizManager();
-            List<string> quizFiles = manager.GetAllQuizFiles();
-            quizFiles.Insert(0, "Ladda quiz");
-            QuizFileComboBox.ItemsSource = quizFiles;
-
+            _quizManager = new QuizManager();
+            Loaded += EditQuizControl_Loaded;
             QuizFileComboBox.SelectionChanged += QuizFileComboBox_SelectionChanged;
-
             QuestionsListBox.SelectionChanged += QuestionListBox_SelectionChanged;
         }
 
-
-        public async void QuizFileComboBox_SelectionChanged(object sender, SelectionChangedEventArgs e)
+        private async void EditQuizControl_Loaded(object sender, RoutedEventArgs e)
         {
-            QuizManager manager = new QuizManager();
+            var quizzes = await _quizManager.LoadAllQuizzesAsync();
+
+            var quizTitles = quizzes.Select(q => q.Title).ToList();
+            quizTitles.Insert(0, "Ladda quiz");
+
+            QuizFileComboBox.ItemsSource = quizTitles;
+
+        }
+
+        private async void QuizFileComboBox_SelectionChanged(object sender, SelectionChangedEventArgs e)
+        {
 
 
             if (QuizFileComboBox.SelectedItem == null)
@@ -56,14 +63,18 @@ namespace QuizGame
                 return;
             }
 
-            currentQuiz = await manager.LoadFromJsonAsync(selectedFile);
+            currentQuiz = await _quizManager.LoadQuizAsync(selectedFile);
+            if (currentQuiz == null)
+            {
+                MessageBox.Show("Quiz could not be loaded");
+            }
 
             QuestionsListBox.ItemsSource = currentQuiz.Questions;
 
         }
 
 
-        public async void SaveQuestion_Click(object sender, RoutedEventArgs e)
+        private async void SaveQuestion_Click(object sender, RoutedEventArgs e)
         {
 
             if (QuestionsListBox.SelectedItem == null)
@@ -73,9 +84,7 @@ namespace QuizGame
 
             Question selectedQuestion = (Question)QuestionsListBox.SelectedItem;
 
-
             selectedQuestion.Statement = QuestionTextBox.Text;
-
 
             selectedQuestion.Answers[0] = Answer1TextBox.Text;
             selectedQuestion.Answers[1] = Answer2TextBox.Text;
@@ -100,18 +109,13 @@ namespace QuizGame
             }
 
 
-            QuizManager quizManager = new QuizManager();
-
-            await quizManager.SaveAsJsonAsync(currentQuiz, currentFileName);
+            await _quizManager.SaveQuizAsync(currentQuiz);
 
             QuestionsListBox.ItemsSource = null;
             QuestionsListBox.ItemsSource = currentQuiz.Questions;
-
-
-
         }
 
-        public async void RemoveQuestion_Click(object sender, RoutedEventArgs e)
+        private async void RemoveQuestion_Click(object sender, RoutedEventArgs e)
         {
             if (QuestionsListBox.SelectedItem == null)
             {
@@ -127,9 +131,8 @@ namespace QuizGame
             QuestionsListBox.ItemsSource = currentQuiz.Questions;
 
 
-            QuizManager quizManager = new QuizManager();
 
-            await quizManager.SaveAsJsonAsync(currentQuiz, currentFileName);
+            await _quizManager.SaveQuizAsync(currentQuiz);
 
 
         }
@@ -162,7 +165,7 @@ namespace QuizGame
 
         }
 
-        public async void BackButton_Click(Object sender, RoutedEventArgs e)
+        private async void BackButton_Click(Object sender, RoutedEventArgs e)
         {
             MainWindow window = (MainWindow)Application.Current.MainWindow;
 
@@ -185,8 +188,7 @@ namespace QuizGame
             QuestionsListBox.ItemsSource = null;
             QuestionsListBox.ItemsSource = currentQuiz.Questions;
 
-            QuizManager quizManager = new QuizManager();
-            await quizManager.SaveAsJsonAsync(currentQuiz, currentFileName);
+            await _quizManager.SaveQuizAsync(currentQuiz);
 
         }
 

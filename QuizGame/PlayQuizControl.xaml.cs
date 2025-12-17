@@ -20,23 +20,30 @@ namespace QuizGame
     /// </summary>
     public partial class PlayQuizControl : UserControl
     {
-        public PlayQuizModel ViewModel { get; set; } 
+        public PlayQuizModel ViewModel { get; set; }
+
+        private readonly QuizManager _quizManager;
 
         public PlayQuizControl(string quizFileName)
         {
             InitializeComponent();
+            InitializeComponent();
 
-            QuizManager manager = new QuizManager();
-            List<string> quizFiles = manager.GetAllQuizFiles();
-            quizFiles.Insert(0, "Ladda quiz");
-            QuizFileComboBox.ItemsSource = quizFiles;
-
+            _quizManager = new QuizManager();
             ViewModel = new PlayQuizModel();
             DataContext = ViewModel;
 
+            Loaded += PlayQuizControl_Loaded;
         }
 
-        public async void QuizFileComboBox_SelectionChanged(object sender, SelectionChangedEventArgs e)
+        private async void PlayQuizControl_Loaded(object sender, RoutedEventArgs e)
+        {
+            var quizList = await _quizManager.LoadAllQuizzesAsync();
+            List<string> quizFiles = quizList.Select(q => q.Title).ToList();
+            quizFiles.Insert(0, "Ladda quiz");
+            QuizFileComboBox.ItemsSource = quizFiles;
+        }
+        private async void QuizFileComboBox_SelectionChanged(object sender, SelectionChangedEventArgs e)
         {
             if (QuizFileComboBox.SelectedItem == null)
             {
@@ -72,7 +79,7 @@ namespace QuizGame
             }
         }
 
-        public async void AnswerButton_Click(object sender, RoutedEventArgs e) // AnswerButton_Click
+        private async void AnswerButton_Click(object sender, RoutedEventArgs e) // AnswerButton_Click
         {
             if (ViewModel.Quiz == null || ViewModel.CurrentQuestion == null)
             {
@@ -113,7 +120,7 @@ namespace QuizGame
         }
 
 
-        public async void ReplayButton_Click(object sender, RoutedEventArgs e) //ReplayButton_Click 
+        private async void ReplayButton_Click(object sender, RoutedEventArgs e) //ReplayButton_Click 
         {
 
             ViewModel.CorrectAnswers = 0; // Reset correct answers
@@ -133,7 +140,7 @@ namespace QuizGame
 
 
 
-        public async void BackButton_Click(Object sender, RoutedEventArgs e)
+        private async void BackButton_Click(Object sender, RoutedEventArgs e)
         {
             MainWindow window = (MainWindow)Application.Current.MainWindow;
 

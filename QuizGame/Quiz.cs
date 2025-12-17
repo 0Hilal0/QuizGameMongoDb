@@ -1,4 +1,6 @@
-﻿using System;
+﻿using MongoDB.Bson;
+using MongoDB.Bson.Serialization.Attributes;
+using System;
 using System.Collections.Generic;
 using System.Linq;
 using System.Text;
@@ -8,10 +10,11 @@ namespace QuizGame
 {
     public class Quiz
     {
+        [BsonId]
+        [BsonRepresentation(BsonType.ObjectId)]
+        public string Id { get; set; }
         public string Title { get; set; }
-
         public List<Question> Questions { get; set; }
-
         public Random Randomizer { get; set; }
 
         public Quiz() // Krävs för att json-serialisering ska fungera
@@ -41,12 +44,6 @@ namespace QuizGame
             Question q = new Question(statement, correctAnswer, answer);
             Questions.Add(q);
 
-
-        }
-
-
-        public void RemoveQuestion(int index)
-        {
 
         }
 
